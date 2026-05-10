@@ -1,0 +1,86 @@
+﻿@model List<MYGame.Models.PlayerInventory>
+
+@{
+    var player = ViewBag.Player as MYGame.Models.Player;
+    var items = ViewBag.Items as List<MYGame.Models.Item>;
+}
+
+<h1>🎒 Inventory</h1>
+
+<hr />
+
+<h2>🧙 Player</h2>
+
+<p>Name: @player.Name</p>
+
+<p>
+    Equipped Weapon:
+    @player.EquippedWeaponID
+</p>
+
+<p>
+    Equipped Armor:
+    @player.EquippedArmorID
+</p>
+
+<hr />
+
+<table border="1" cellpadding="10">
+
+    <tr>
+        <th>Item</th>
+        <th>Type</th>
+        <th>Quantity</th>
+        <th>Stats</th>
+        <th>Action</th>
+    </tr>
+
+    @foreach (var inv in Model)
+    {
+        var item =
+            items.FirstOrDefault(x =>
+                x.ItemID == inv.ItemID);
+
+        if (item != null)
+        {
+            <tr>
+
+                <td>@item.Name</td>
+
+                <td>@item.Type</td>
+
+                <td>@inv.Quantity</td>
+
+                <td>
+                    Damage: @item.Damage
+                    <br />
+
+                    Defense: @item.Defense
+                </td>
+
+                <td>
+
+                    <form method="post"
+                          action="/Inventory/Equip">
+
+                        <input type="hidden"
+                               name="playerId"
+                               value="@player.PlayerID" />
+
+                        <input type="hidden"
+                               name="itemId"
+                               value="@item.ItemID" />
+
+                        <button type="submit">
+                            Equip
+                        </button>
+
+                    </form>
+
+                </td>
+
+            </tr>
+        }
+    }
+
+</table>

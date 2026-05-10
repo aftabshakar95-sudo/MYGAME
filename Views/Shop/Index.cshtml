@@ -1,0 +1,169 @@
+﻿@model List<MYGame.Models.Item>
+
+@{
+    ViewData["Title"] = "Shop";
+    int playerId = ViewBag.PlayerId ?? 1;
+    @if (TempData["Error"] != null)
+{
+    <div style="color:red; text-align:center; margin-bottom:10px;">
+        ❌ @TempData["Error"]
+    </div>
+}
+
+@if (TempData["Success"] != null)
+{
+    <div style="color:lime; text-align:center; margin-bottom:10px;">
+        ✅ @TempData["Success"]
+    </div>
+}
+}
+
+<style>
+
+    body {
+        margin: 0;
+        font-family: Arial;
+        background: radial-gradient(circle at top, #141428, #0b0b14);
+        color: white;
+    }
+
+    .container {
+        max-width: 1100px;
+        margin: auto;
+        padding: 30px;
+    }
+
+    .title {
+        text-align: center;
+        font-size: 42px;
+        color: gold;
+        margin-bottom: 20px;
+        text-shadow: 0 0 15px gold;
+        animation: glow 2s infinite alternate;
+    }
+
+    @@keyframes glow {
+        from { text-shadow: 0 0 5px gold; }
+        to { text-shadow: 0 0 25px gold; }
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 15px;
+    }
+
+    .card {
+        background: linear-gradient(145deg, #1c1c2e, #101018);
+        border-radius: 15px;
+        padding: 15px;
+        border-left: 4px solid gold;
+        box-shadow: 0 0 10px rgba(0,0,0,0.6);
+        transition: 0.3s;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .card:hover {
+        transform: translateY(-10px) scale(1.02);
+        box-shadow: 0 0 25px rgba(255, 215, 0, 0.25);
+    }
+
+    .name {
+        font-size: 20px;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+
+    .type {
+        font-size: 13px;
+        color: #aaa;
+    }
+
+    .stat {
+        font-size: 14px;
+        margin-top: 5px;
+        color: #ddd;
+    }
+
+    .price {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: gold;
+        color: black;
+        padding: 5px 10px;
+        border-radius: 10px;
+        font-weight: bold;
+    }
+
+    .buy-btn {
+        margin-top: 12px;
+        width: 100%;
+        padding: 8px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        background: #4caf50;
+        color: white;
+        font-size: 14px;
+        transition: 0.2s;
+    }
+
+    .buy-btn:hover {
+        background: #45a049;
+        transform: scale(1.03);
+    }
+
+    .empty {
+        text-align: center;
+        margin-top: 80px;
+        color: #777;
+        font-size: 20px;
+    }
+
+</style>
+
+<div class="container">
+
+    <div class="title">🏪 RPG Shop</div>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="empty">
+            No items available in shop.
+        </div>
+    }
+    else
+    {
+        <div class="grid">
+
+            @foreach (var item in Model)
+            {
+                <div class="card">
+
+                    <div class="price">💰 @item.Price</div>
+
+                    <div class="name">@item.Name</div>
+
+                    <div class="type">Type: @item.Type</div>
+
+                    <div class="stat">⚔ Damage: @item.Damage</div>
+                    <div class="stat">🛡 Defense: @item.Defense</div>
+
+                    <form method="post" action="/Shop/Buy">
+                        <input type="hidden" name="playerId" value="@playerId" />
+                        <input type="hidden" name="itemId" value="@item.ItemID" />
+
+                        <button class="buy-btn">
+                            Buy
+                        </button>
+                    </form>
+
+                </div>
+            }
+
+        </div>
+    }
+
+</div>

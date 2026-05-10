@@ -1,0 +1,40 @@
+﻿@model MYGame.Models.Player
+
+<h1>🎮 Game Hub</h1>
+
+<hr />
+
+<h2>🧙 @Model.Name</h2>
+
+<p>Level: @Model.Level</p>
+<p>HP: @Model.HP / @Model.MaxHP</p>
+<p>Gold: @Model.Gold</p>
+
+<hr />
+
+<h2>⚔️ Actions</h2>
+
+<a href="/Combat/Arena?playerId=@Model.PlayerID&enemyId=1">
+    ⚔️ Enter Arena
+</a>
+
+<br />
+<br />
+
+<a href="/Shop?playerId=@Model.PlayerID">
+    🏪 Shop
+</a>
+
+<br />
+<br />
+
+<a href="/Inventory?playerId=@Model.PlayerID">
+    🎒 Inventory
+</a>
+
+<br />
+<br />
+
+<a href="/Quest?playerId=@Model.PlayerID">
+    📜 Quests
+</a>

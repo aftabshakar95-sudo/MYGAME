@@ -1,0 +1,48 @@
+﻿@model List<MYGame.Models.Player>
+
+<h1>⚔️ MYGame RPG - Start</h1>
+
+<hr />
+
+<h2>🧙 Create New Player</h2>
+
+<form method="post" action="/Home/CreatePlayer">
+
+    <input type="text"
+           name="name"
+           placeholder="Enter player name"
+           required />
+
+    <button type="submit">
+        Create
+    </button>
+
+</form>
+
+<hr />
+
+<h2>🎮 Select Player</h2>
+
+<table border="1" cellpadding="10">
+
+    <tr>
+        <th>Name</th>
+        <th>Level</th>
+        <th>Action</th>
+    </tr>
+
+    @foreach (var p in Model)
+    {
+        <tr>
+            <td>@p.Name</td>
+            <td>@p.Level</td>
+
+            <td>
+                <a href="/Home/Game?playerId=@p.PlayerID">
+                    ▶ Play
+                </a>
+            </td>
+        </tr>
+    }
+
+</table>

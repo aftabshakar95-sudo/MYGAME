@@ -1,0 +1,30 @@
+﻿@model List<MYGame.Models.Player>
+
+<h2>🎮 Players List</h2>
+
+<a href="/Players/Create">➕ Create New Player</a>
+
+<table border="1" cellpadding="10">
+    <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Level</th>
+        <th>XP</th>
+        <th>Gold</th>
+        <th>HP</th>
+        <th>Mana</th>
+    </tr>
+
+    @foreach (var p in Model)
+    {
+        <tr>
+            <td>@p.PlayerID</td>
+            <td>@p.Name</td>
+            <td>@p.Level</td>
+            <td>@p.XP</td>
+            <td>@p.Gold</td>
+            <td>@p.HP</td>
+            <td>@p.Mana</td>
+        </tr>
+    }
+</table>

@@ -1,0 +1,193 @@
+﻿@{
+    var player = ViewBag.Player as MYGame.Models.Player;
+    var enemy = ViewBag.Enemy as MYGame.Models.Enemy;
+}
+
+<style>
+
+body {
+    margin:0;
+    background:black;
+    color:white;
+    font-family:Arial;
+}
+
+/* ARENA */
+.arena {
+    display:flex;
+    justify-content:space-between;
+    padding:50px;
+}
+
+/* CHAR */
+.char {
+    text-align:center;
+}
+
+/* IMAGE */
+img {
+    width:160px;
+    transition:0.2s;
+}
+
+/* HP BAR */
+.hp {
+    width:160px;
+    height:12px;
+    background:#333;
+}
+
+.fill {
+    height:100%;
+    background:lime;
+    transition:0.3s;
+}
+
+/* SPELL EFFECT */
+.spell {
+    position:absolute;
+    width:0;
+    height:4px;
+    animation:move 0.5s linear;
+}
+
+@@keyframes move {
+    0%{width:0;}
+    100%{width:300px;}
+}
+
+/* BUTTONS */
+button {
+    padding:10px;
+    margin:5px;
+    cursor:pointer;
+}
+
+.win {
+    position:absolute;
+    top:30%;
+    left:50%;
+    transform:translate(-50%);
+    font-size:40px;
+    color:gold;
+    display:none;
+}
+
+</style>
+
+<h2 style="text-align:center">⚔️ REAL RPG BATTLE</h2>
+
+<div class="arena">
+
+    <div class="char">
+        <img src="/images/characters/player.png" />
+        <div class="hp"><div id="pHP" class="fill"></div></div>
+    </div>
+
+    <div class="char">
+        <img src="/images/characters/goblin.png" />
+        <div class="hp"><div id="eHP" class="fill"></div></div>
+    </div>
+
+</div>
+
+<div style="text-align:center">
+
+    <button onclick="attack()">⚔ Attack</button>
+    <button onclick="skill('fire')">🔥 Fire</button>
+    <button onclick="skill('thunder')">⚡ Thunder</button>
+    <button onclick="skill('storm')">🌪 Storm</button>
+    <button onclick="skill('lightning')">⚡ Lightning</button>
+
+</div>
+
+<div id="log" style="text-align:center"></div>
+
+<div class="win" id="win">🏆 YOU WIN</div>
+
+<script>
+
+let running = true;
+
+function updateHP(p,e)
+{
+    document.getElementById("pHP").style.width = p + "%";
+    document.getElementById("eHP").style.width = e + "%";
+}
+
+/* NORMAL ATTACK */
+function attack()
+{
+    if(!running) return;
+
+    fetch('/Combat/Attack',{
+        method:'POST',
+        headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body:'playerId=@player.PlayerID&enemyId=@enemy.EnemyID'
+    })
+    .then(r=>r.json())
+    .then(d=>{
+
+        updateHP(
+            100,
+            (d.enemyHP*100/d.enemyMaxHP)
+        );
+
+        if(!d.enemyAlive)
+        {
+            running=false;
+            document.getElementById("win").style.display="block";
+            return;
+        }
+
+        setTimeout(enemyAttack,1200);
+    });
+}
+
+/* SKILLS */
+function skill(type)
+{
+    if(!running) return;
+
+    fetch('/Combat/SkillAttack',{
+        method:'POST',
+        headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body:`playerId=@player.PlayerID&enemyId=@enemy.EnemyID&type=${type}`
+    })
+    .then(r=>r.json())
+    .then(d=>{
+
+        document.getElementById("eHP").style.width =
+            (d.enemyHP*100/d.enemyMaxHP)+"%";
+
+        if(!d.enemyAlive)
+        {
+            running=false;
+            document.getElementById("win").style.display="block";
+        }
+    });
+}
+
+/* ENEMY ALWAYS ATTACKS */
+function enemyAttack()
+{
+    fetch('/Combat/EnemyAttack',{
+        method:'POST',
+        headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body:'playerId=@player.PlayerID&enemyId=@enemy.EnemyID'
+    })
+    .then(r=>r.json())
+    .then(d=>{
+
+        document.getElementById("pHP").style.width =
+            (d.playerHP*100/d.playerMaxHP)+"%";
+
+        if(!d.playerAlive)
+        {
+            document.getElementById("log").innerHTML="💀 You Died";
+            running=false;
+        }
+    });
+}
+
+</script>
